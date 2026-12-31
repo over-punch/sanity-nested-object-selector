@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@overpunch/sanity-nested-object-selector.svg)](https://www.npmjs.com/package/@overpunch/sanity-nested-object-selector)
 [![license](https://img.shields.io/npm/l/@overpunch/sanity-nested-object-selector.svg)](https://www.npmjs.com/package/@overpunch/sanity-nested-object-selector)
-[![sanity: v3 – v6](https://img.shields.io/badge/sanity-v3%20%E2%80%93%20v6-f03e2f.svg)](#requirements)
+[![sanity: v6 – v7](https://img.shields.io/badge/sanity-v6%20%E2%80%93%20v7-f03e2f.svg)](#requirements)
 
 Sanity Studio searchable checkbox selector for items nested within another document type. Builds GROQ queries dynamically and supports a title filter, single-click selection, and selection count feedback.
 
@@ -117,7 +117,7 @@ const { objects, loading, error } = useNestedObjects({
 
 It uses the Studio client (`useClient`, API version `2023-01-01`), so it must be called inside a Sanity Studio React tree.
 
-> The package ships as compiled ESM/CJS without bundled `.d.ts` type declarations.
+> The package ships as compiled ESM without bundled `.d.ts` type declarations.
 
 ## Features
 
@@ -133,34 +133,32 @@ The `sourceType`, `nestedField`, `titleField`, `valueField`, `filter`, and `sort
 
 ## Requirements
 
-Supports **Sanity Studio v3, v4, v5 and v6** from a single build. It is a Studio input component, not a standalone library — it must run inside a Sanity Studio React tree (the `useNestedObjects` hook uses `useClient`, API version `2023-01-01`).
+Supports **Sanity Studio v6 (6.27.0 or later) and v7** from a single build. It is a Studio input component, not a standalone library — it must run inside a Sanity Studio React tree (the `useNestedObjects` hook uses `useClient`, API version `2023-01-01`).
 
 | Package | Supported range |
 |---|---|
-| `sanity` | `>=3 <7` (Studio v3 – v6) |
-| `react` | `>=18` |
-| `@sanity/ui` | `>=2 <5` |
+| `sanity` | `^6.27.0 \|\| ^7.0.0` (Studio v6.27+ and v7) |
+| `react` | `^19.2.2` |
+| Node.js | `>=22.12` |
 
-This component uses no icons, so it declares **no `@sanity/icons` peer** — unlike its sibling packages.
+`@sanity/ui` (`^4.4.16`, the major Studio v6 and v7 ship) and `@overpunch/sanity-ui-compat` are regular dependencies, installed with the plugin.
 
-### How one build spans four majors
+This component uses no icons, so it declares **no `@sanity/icons` dependency** — unlike its sibling packages.
 
-The `@sanity/ui` peer range looks wrong at a glance, so here is the reasoning:
+### Why `@sanity/ui` goes through a compat layer
 
 - **`@sanity/ui` v4 moved components to subpath entries.** `Tooltip`, `Menu`, `MenuButton`, `MenuItem`, `Code`, `Popover`, `Autocomplete`, `Toast` and `useToast` are no longer on the package root.
 - **`@sanity/icons` v5 removed every named `*Icon` export** (relevant to the sibling packages in this suite, not to this one).
 - **Both still *declare* the removed names in their `.d.ts`, typed `never`.** A named import therefore type-checks, compiles, and only then fails at runtime — the breakage is invisible to `tsc` and to a green build.
 - **So this package imports no `@sanity/ui` symbol directly.** `Stack`, `Card`, `Text`, `Checkbox`, `Box`, `Spinner` and `Flex` all route through [`@overpunch/sanity-ui-compat`](https://www.npmjs.com/package/@overpunch/sanity-ui-compat) (a real runtime dependency, installed for you), which resolves the installed namespace at runtime and works against either layout.
 
-**The `@sanity/ui` peer is `>=2 <5`, and that is correct for Sanity v6** — Studio v6 ships `@sanity/ui` **v4**, not v5. It is not a stale upper bound.
-
 ### Verification status
 
-v3 – v6 support is established by the declared peer ranges, green builds, and the runtime-resolving compat layer. Beyond that, this component has been exercised in **three in-house Studios**. It has **not** been broadly tested in a running Sanity 6 Studio outside those. Please [open an issue](https://github.com/over-punch/sanity-nested-object-selector/issues) if you hit a version-specific problem.
+v6 – v7 support is established by the declared peer ranges, green builds, the runtime-resolving compat layer, and a check of the input in fresh Studio 6.27.0 and 7.1.0 projects. Beyond that, this component has been exercised in **three in-house Studios**. Please [open an issue](https://github.com/over-punch/sanity-nested-object-selector/issues) if you hit a version-specific problem.
 
 ### Packaging
 
-- Ships **ESM** (`dist/index.mjs`) and **CJS** (`dist/index.js`).
+- Ships **ESM** only (`dist/index.js`).
 - The build sets `dts: false`, so **no bundled `.d.ts` type declarations are shipped.** TypeScript consumers will need their own module declaration, or can import from the published `src/` (exposed via the `source` export condition).
 
 ## License
